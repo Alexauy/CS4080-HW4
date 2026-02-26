@@ -53,7 +53,7 @@ public class Lox {
       System.out.print("> ");
       String line = reader.readLine();
       if(line == null) break;
-      
+
       Scanner scanner = new Scanner(line);
       List<Token> tokens = scanner.scanTokens();
 

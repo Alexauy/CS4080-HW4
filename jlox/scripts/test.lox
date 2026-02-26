@@ -1,7 +1,7 @@
-/* 
-hello hello
-this is a 
-test
-*/
+var a;
+var b;
 
-print 123;
+a = "assigned";
+print a;
+
+print b;

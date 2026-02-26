@@ -221,9 +221,11 @@ class Interpreter implements Expr.Visitor<Object>,
   }
 //< Functions visit-return
 //> Statements and State visit-var
+private static Object uninitialized = new Object();
+
   @Override
   public Void visitVarStmt(Stmt.Var stmt) {
-    Object value = null;
+    Object value = uninitialized;
     if (stmt.initializer != null) {
       value = evaluate(stmt.initializer);
     }
@@ -474,10 +476,14 @@ class Interpreter implements Expr.Visitor<Object>,
 /* Statements and State visit-variable < Resolving and Binding call-look-up-variable
     return environment.get(expr.name);
 */
-//> Resolving and Binding call-look-up-variable
-    return lookUpVariable(expr.name, expr);
-//< Resolving and Binding call-look-up-variable
+    Object value = environment.get(expr.name);
+    if(value==uninitialized){
+        throw new RuntimeError(expr.name,
+                "Variable must be initialized before use.");
+    }
+    return value;
   }
+
 //> Resolving and Binding look-up-variable
   private Object lookUpVariable(Token name, Expr expr) {
     Integer distance = locals.get(expr);
