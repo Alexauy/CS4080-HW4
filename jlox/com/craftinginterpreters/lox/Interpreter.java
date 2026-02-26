@@ -533,4 +533,14 @@ class Interpreter implements Expr.Visitor<Object>,
     return object.toString();
   }
 //< stringify
+
+    String interpret(Expr expression){
+      try{
+          Object value = evaluate(expression);
+          return stringify(value);
+      }catch(RuntimeError error){
+          Lox.runtimeError(error);
+          return null;
+      }
+    }
 }

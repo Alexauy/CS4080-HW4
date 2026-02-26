@@ -12,12 +12,13 @@ import java.util.List;
 import static com.craftinginterpreters.lox.TokenType.*;
 
 class Parser {
-//> parse-error
-  private static class ParseError extends RuntimeException {}
+    //> parse-error
+    private static class ParseError extends RuntimeException {
+    }
 
-//< parse-error
-  private final List<Token> tokens;
-  private int current = 0;
+    //< parse-error
+    private final List<Token> tokens;
+    private int current = 0;
 
   Parser(List<Token> tokens) {
     this.tokens = tokens;
@@ -245,7 +246,11 @@ class Parser {
 //> Statements and State parse-expression-statement
   private Stmt expressionStatement() {
     Expr expr = expression();
-    consume(SEMICOLON, "Expect ';' after expression.");
+
+    if(!isAtEnd()){
+        consume(SEMICOLON, "Expect ';' after expression.");
+    }
+
     return new Stmt.Expression(expr);
   }
 //< Statements and State parse-expression-statement
@@ -513,7 +518,6 @@ class Parser {
 //< consume
 //> check
   private boolean check(TokenType type) {
-    if (isAtEnd()) return false;
     return peek().type == type;
   }
 //< check
