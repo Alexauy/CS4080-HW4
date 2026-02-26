@@ -1,46 +1,8 @@
-class True{
-  ifThen(thenBranch){
-  return thenBranch();
-  }
+var i = 0;
+while (true) {
+  print i;
+  break;
 
-  ifThenElse(thenBranch, elseBranch){
-  return thenBranch();
-  }
+  print "this is a test oo it should not appear";
 }
-
-class False{
-  ifThen(thenBranch){
-  return nil;
-  }
-
-  ifThenElse(thenBranch, elseBranch){
-  return elseBranch();
-  }
-}
-
-var t = True();
-var f = False();
-
-fun testing(condition){
- fun ifThenFn(){
- print "if then -> then";
- }
-
- condition.ifThen(ifThenFn);
-
-fun ifThenElseThenFn(){
- print "if then else -> then";
-}
-
-fun ifThenElseElseFn(){
-  print "if then else -> else";
-}
-
-condition.ifThenElse(ifThenElseThenFn, ifThenElseElseFn);
-}
-
-print "--------Testing True:--------";
-testing(t);
-
-print "--------Testing False:-------";
-testing(f);
+print "outside block";

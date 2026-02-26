@@ -62,6 +62,7 @@ class Interpreter implements Expr.Visitor<Object>,
     }
   }
 */
+  private static class BreakException extends RuntimeException{}
 //> Statements and State interpret
   void interpret(List<Stmt> statements) {
     try {
@@ -237,8 +238,11 @@ private static Object uninitialized = new Object();
 //> Control Flow visit-while
   @Override
   public Void visitWhileStmt(Stmt.While stmt) {
-    while (isTruthy(evaluate(stmt.condition))) {
-      execute(stmt.body);
+    try{
+        while (isTruthy(evaluate(stmt.condition))) {
+            execute(stmt.body);
+        }
+    }catch(BreakException ex){
     }
     return null;
   }
@@ -482,6 +486,11 @@ private static Object uninitialized = new Object();
                 "Variable must be initialized before use.");
     }
     return value;
+  }
+
+  @Override
+  public Void visitBreakStmt(Stmt.Break stmt){
+      throw new BreakException();
   }
 
 //> Resolving and Binding look-up-variable

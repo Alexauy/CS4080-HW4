@@ -20,6 +20,8 @@ class Parser {
     private final List<Token> tokens;
     private int current = 0;
 
+    private int loopDepth = 0;
+
   Parser(List<Token> tokens) {
     this.tokens = tokens;
   }
@@ -122,6 +124,7 @@ class Parser {
 //> parse-block
     if (match(LEFT_BRACE)) return new Stmt.Block(block());
 //< parse-block
+    if(match(BREAK)) return breakStatement();
 
     return expressionStatement();
   }
@@ -160,29 +163,35 @@ class Parser {
     consume(RIGHT_PAREN, "Expect ')' after for clauses.");
 //< for-increment
 //> for-body
-    Stmt body = statement();
+    try{
+        loopDepth++;
+        Stmt body = statement();
 
 //> for-desugar-increment
-    if (increment != null) {
-      body = new Stmt.Block(
-          Arrays.asList(
-              body,
-              new Stmt.Expression(increment)));
-    }
+        if (increment != null) {
+            body = new Stmt.Block(
+                    Arrays.asList(
+                            body,
+                            new Stmt.Expression(increment)));
+        }
 
 //< for-desugar-increment
 //> for-desugar-condition
-    if (condition == null) condition = new Expr.Literal(true);
-    body = new Stmt.While(condition, body);
+        if (condition == null) condition = new Expr.Literal(true);
+        body = new Stmt.While(condition, body);
 
 //< for-desugar-condition
 //> for-desugar-initializer
-    if (initializer != null) {
-      body = new Stmt.Block(Arrays.asList(initializer, body));
-    }
+        if (initializer != null) {
+            body = new Stmt.Block(Arrays.asList(initializer, body));
+        }
 
 //< for-desugar-initializer
-    return body;
+        return body;
+//< for-body
+    }finally{
+        loopDepth--;
+    }
 //< for-body
   }
 //< Control Flow for-statement
@@ -238,9 +247,15 @@ class Parser {
     consume(LEFT_PAREN, "Expect '(' after 'while'.");
     Expr condition = expression();
     consume(RIGHT_PAREN, "Expect ')' after condition.");
-    Stmt body = statement();
 
-    return new Stmt.While(condition, body);
+    try{
+        loopDepth++;
+        Stmt body = statement();
+
+        return new Stmt.While(condition, body);
+    }finally{
+        loopDepth--;
+    }
   }
 //< Control Flow while-statement
 //> Statements and State parse-expression-statement
@@ -280,6 +295,15 @@ class Parser {
 //< parse-body
   }
 //< Functions parse-function
+
+    private Stmt breakStatement(){
+      if(loopDepth == 0){
+          error(previous(), "Must be inside a loop to use a 'break'.");
+      }
+
+      consume(SEMICOLON, "Expect ';' after 'break'.");
+      return new Stmt.Break();
+    }
 //> Statements and State block
   private List<Stmt> block() {
     List<Stmt> statements = new ArrayList<>();

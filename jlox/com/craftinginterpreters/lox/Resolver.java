@@ -329,6 +329,12 @@ class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     return null;
   }
 //< visit-variable-expr
+
+    @Override
+    public Void visitBreakStmt(Stmt.Break stmt){
+      return null;
+    }
+
 //> resolve-stmt
   private void resolve(Stmt stmt) {
     stmt.accept(this);

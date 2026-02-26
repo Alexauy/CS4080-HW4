@@ -14,6 +14,7 @@ abstract class Stmt {
     R visitReturnStmt(Return stmt);
     R visitVarStmt(Var stmt);
     R visitWhileStmt(While stmt);
+    R visitBreakStmt(Break stmt);
   }
 
   // Nested Stmt classes here...
@@ -163,6 +164,15 @@ abstract class Stmt {
     final Stmt body;
   }
 //< stmt-while
+
+    static class Break extends Stmt{
+      Break(){}
+
+        @Override
+        <R> R accept(Visitor<R> visitor){
+          return visitor.visitBreakStmt(this);
+        }
+    }
 
   abstract <R> R accept(Visitor<R> visitor);
 }
